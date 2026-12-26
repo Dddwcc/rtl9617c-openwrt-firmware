@@ -20,12 +20,13 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: "机型（all=全部8款）"
+        description: "机型（all=全部8款；tyfza1-2p5g-all=只编 TYFZA1 2.5G 的 FPGA+ASIC 两版）"
         required: true
         default: all
         type: choice
         options:
           - all
+          - tyfza1-2p5g-all
           - pt1500-h10
           - pt1500-h01
           - pt1570-h10-cu
@@ -88,7 +89,7 @@ jobs:
             {"key":"tyfza1-4ge-asic","profile":"tianyi_tyfza1_4ge_asic","name":"天邑 TYFZA1 4GE ASIC"}
           ]'
           MATRIX=$(echo "$ALL" | jq -c --arg d "$SELECTED" \
-            '{include: [.[] | select($d == "all" or .key == $d)]}')
+            '{include: [.[] | select($d == "all" or .key == $d or ($d == "tyfza1-2p5g-all" and (.key | startswith("tyfza1-2p5g"))))]}')
           if [ "$(echo "$MATRIX" | jq -r '.include | length')" -eq 0 ]; then
             echo "::error::未知机型 $SELECTED"; exit 1
           fi
@@ -237,7 +238,7 @@ jobs:
             fi
             tail -60 "$LOGDIR/build.log"
           fi
-          FIRMWARE_DIR=bin/targets/rtl9617c/generic
+          FIRMWARE_DIR=bin/targets/taurus/generic
           ITB_COUNT=$(find "$FIRMWARE_DIR" -maxdepth 1 -name '*.itb' -type f 2>/dev/null | wc -l)
           if [ "$ITB_COUNT" -lt 1 ]; then
             echo "::group::失败定位"
@@ -282,7 +283,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fw-${{ matrix.key }}
-          path: ${{ env.CACHE_ROOT }}/bin/targets/rtl9617c/generic/*.itb
+          path: ${{ env.CACHE_ROOT }}/bin/targets/taurus/generic/*.itb
           if-no-files-found: error
 
   release:

@@ -33,8 +33,8 @@ echo "========== 合并配置: common + $PROFILE =========="
 cat "$COMMON" "$DEVICE" > "$SRC/.config"
 
 # 确保只选中一个 device profile
-sed -i '/^CONFIG_TARGET_rtl9617c_generic_DEVICE_.*=y$/d' "$SRC/.config"
-echo "CONFIG_TARGET_rtl9617c_generic_DEVICE_${PROFILE}=y" >> "$SRC/.config"
+sed -i '/^CONFIG_TARGET_taurus_generic_DEVICE_.*=y$/d' "$SRC/.config"
+echo "CONFIG_TARGET_taurus_generic_DEVICE_${PROFILE}=y" >> "$SRC/.config"
 
 # 复制 files/ 覆盖层（如存在）：强制中文已在 common.config 的 luci 配置中
 if [ -d "$ROOT/files" ]; then
@@ -50,9 +50,9 @@ make defconfig > /tmp/defconfig-${PROFILE}.log 2>&1 || {
   tail -40 /tmp/defconfig-${PROFILE}.log; exit 1; }
 
 echo "========== 配置校验 =========="
-grep -q '^CONFIG_TARGET_rtl9617c=y' .config || { echo "::error::目标平台未选中"; exit 1; }
-grep -q '^CONFIG_TARGET_rtl9617c_generic=y' .config || { echo "::error::Subtarget 未选中"; exit 1; }
-N=$(grep -c '^CONFIG_TARGET_rtl9617c_generic_DEVICE_.*=y' .config || true)
+grep -q '^CONFIG_TARGET_taurus=y' .config || { echo "::error::目标平台未选中"; exit 1; }
+grep -q '^CONFIG_TARGET_taurus_generic=y' .config || { echo "::error::Subtarget 未选中"; exit 1; }
+N=$(grep -c '^CONFIG_TARGET_taurus_generic_DEVICE_.*=y' .config || true)
 [ "$N" -eq 1 ] || { echo "::error::应只选中 1 个机型，实际 $N"; exit 1; }
 
 # 关键插件校验（defconfig 后真实生效）
@@ -67,4 +67,4 @@ grep -q '^CONFIG_PACKAGE_kmod-usb-core=y' .config || echo "::warning::USB 驱动
 # 简体中文：这套 OpenWrt 用 PACKAGE_luci-i18n-base-zh-cn 直接选中（非 LUCI_LANG_zh_Hans）
 grep -q '^CONFIG_PACKAGE_luci-i18n-base-zh-cn=y' .config || echo "::warning::简体中文语言包未启用"
 
-echo "校验通过: $(grep '^CONFIG_TARGET_rtl9617c_generic_DEVICE_.*=y' .config)"
+echo "校验通过: $(grep '^CONFIG_TARGET_taurus_generic_DEVICE_.*=y' .config)"
